@@ -1,18 +1,33 @@
 name: Build APK
-on: [push, workflow_dispatch]
+on:
+  push:
+  workflow_dispatch:
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip
-        run: if [ -f ShareHub.zip ]; then unzip -o ShareHub.zip; fi
+
+      - name: Unzip ShareHub.zip
+        run: |
+          if [ -f ShareHub.zip ]; then unzip -o ShareHub.zip; fi
+          ls
+
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 17 }
-      - uses: android-actions/setup-android@v3
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Accept Android licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: 8.7 }
-      - run: cd ShareHub && gradle assembleDebug
+        with:
+          gradle-version: 8.7
+
+      - name: Build debug APK
+        run: cd ShareHub && gradle assembleDebug
+
       - uses: actions/upload-artifact@v4
         with:
           name: ShareHub-apk
